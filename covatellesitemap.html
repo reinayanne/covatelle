@@ -1,0 +1,1073 @@
+
+<!DOCTYPE html>
+ <html lang="en">
+ <head>
+     <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+     <title>Covatellé Sitemap</title>
+     <link rel="icon" type="image/png" sizes="64x64" href="covatellefavicon.ico">
+
+     <!-- FontAwesome for Icons -->
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+     <!-- Firebase (compat) -->
+     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script src="covatelle-firebase.js?v=8"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+
+     <style>
+         /* =========================
+            THEME VARIABLES & RESET
+         ========================= */
+         :root {
+             --pink: #ff4fa3;
+             --pink-light: #ff7bbf;
+             --pink-dark: #c81e6d;
+             --glass-bg: rgba(255, 255, 255, 0.1);
+             --text-main: #ffffff;
+             --card-bg: #ffffff;
+             --card-text: #ff4fa3;
+             --danger: #ff1744;
+         }
+
+         * {
+             margin: 0;
+             padding: 0;
+             box-sizing: border-box;
+             -webkit-tap-highlight-color: transparent;
+         }
+
+         /* =========================
+            BODY & TYPOGRAPHY
+         ========================= */
+         body {
+             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+             background: url("covatellebackground.png") center/cover fixed no-repeat;
+             color: var(--text-main);
+             min-height: 100vh;
+             overflow-x: hidden;
+             line-height: 1.5;
+             -webkit-font-smoothing: antialiased;
+         }
+
+         ::-webkit-scrollbar { width: 6px; }
+         ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.1); }
+         ::-webkit-scrollbar-thumb { background: var(--pink-light); border-radius: 10px; }
+
+         /* =========================
+            HEADER
+         ========================= */
+         header {
+             display: flex;
+             justify-content: space-between;
+             align-items: center;
+             padding: 12px 16px;
+             backdrop-filter: blur(20px);
+             -webkit-backdrop-filter: blur(20px);
+             background: linear-gradient(135deg, rgba(255, 79, 163, 0.4) 0%, rgba(200, 30, 109, 0.5) 100%);
+             position: sticky;
+             top: 0;
+             z-index: 100;
+             gap: 10px;
+             border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+             box-shadow: 0 4px 30px rgba(255, 79, 163, 0.3);
+         }
+
+         .header-left {
+             display: flex;
+             align-items: center;
+             gap: 10px;
+             flex-grow: 1;
+             min-width: 0;
+         }
+
+         header img {
+             height: 38px;
+             width: auto;
+             filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+             flex-shrink: 0;
+         }
+
+         /* Collapsible Search */
+         .search-wrapper {
+             position: relative;
+             display: flex;
+             align-items: center;
+             overflow: hidden;
+             width: 40px;
+             transition: width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+             border-radius: 25px;
+             background: transparent;
+             margin-left: 5px;
+             flex-shrink: 1;
+             min-width: 0;
+         }
+
+         .search-wrapper.active {
+             width: min(250px, 46vw);
+             background: rgba(255, 255, 255, 0.25);
+             border: 1px solid rgba(255, 255, 255, 0.3);
+         }
+
+         .search-icon-btn {
+             width: 40px;
+             height: 40px;
+             display: flex;
+             align-items: center;
+             justify-content: center;
+             color: white;
+             cursor: pointer;
+             flex-shrink: 0;
+             border-radius: 50%;
+             transition: background 0.3s;
+         }
+
+         .search-wrapper:hover .search-icon-btn {
+             background: rgba(255,255,255,0.2);
+         }
+
+         .search-input-field {
+             border: none;
+             background: transparent;
+             color: white;
+             padding: 10px 10px 10px 5px;
+             outline: none;
+             width: 100%;
+             font-size: 16px; /* 16px = no iOS auto-zoom */
+             font-family: inherit;
+             opacity: 0;
+             transition: opacity 0.2s;
+             pointer-events: none;
+         }
+
+         .search-wrapper.active .search-input-field {
+             opacity: 1;
+             pointer-events: all;
+         }
+
+         .search-input-field::placeholder { color: rgba(255, 255, 255, 0.8); }
+
+         .header-icons {
+             display: flex;
+             align-items: center;
+             gap: 10px;
+             flex-shrink: 0;
+         }
+
+         .header-icons a,
+         .header-icons button {
+             color: white;
+             font-size: 17px;
+             cursor: pointer;
+             text-decoration: none;
+             transition: all 0.3s;
+             display: flex;
+             align-items: center;
+             justify-content: center;
+             width: 40px;
+             height: 40px;
+             border-radius: 50%;
+             background: rgba(255, 255, 255, 0.15);
+             border: 1px solid rgba(255, 255, 255, 0.2);
+             flex-shrink: 0;
+         }
+
+         .header-icons a:hover,
+         .header-icons button:hover {
+             background: rgba(255, 255, 255, 0.3);
+             transform: translateY(-2px);
+             box-shadow: 0 4px 15px rgba(255, 79, 163, 0.5);
+         }
+
+         /* Undo button disabled state */
+         #undoBtn.disabled {
+             opacity: 0.4;
+             pointer-events: none;
+         }
+
+         /* =========================
+            MAIN CONTAINER
+         ========================= */
+         .container {
+             margin: 16px auto;
+             width: 92%;
+             max-width: 1200px;
+             padding-bottom: 40px;
+         }
+
+         h1 {
+             text-align: center;
+             margin-bottom: 24px;
+             font-weight: 700;
+             font-size: clamp(1.4rem, 5vw, 2.2rem);
+             text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+             letter-spacing: -0.5px;
+         }
+
+         /* =========================
+            SITEMAP GRID
+         ========================= */
+         .sitemap-grid {
+             display: grid;
+             grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+             gap: 24px 16px;
+             margin-bottom: 50px;
+         }
+
+         @media (min-width: 768px) {
+             .sitemap-grid { grid-template-columns: repeat(4, 1fr); }
+         }
+
+         @media (max-width: 380px) {
+             .sitemap-grid { grid-template-columns: repeat(2, 1fr); gap: 22px 12px; }
+         }
+
+         .card-wrapper {
+             position: relative;
+             display: flex;
+             flex-direction: column;
+             align-items: center;
+         }
+
+         .card-actions {
+             position: absolute;
+             top: -12px;
+             left: 50%;
+             transform: translateX(-50%) scale(0);
+             display: flex;
+             align-items: center;
+             gap: 6px;
+             z-index: 20;
+             opacity: 0;
+             pointer-events: none;
+             white-space: nowrap;
+             transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+         }
+
+         .card-wrapper.show-delete .card-actions {
+             transform: translateX(-50%) scale(1);
+             opacity: 1;
+             pointer-events: auto;
+         }
+
+         .card-action {
+             color: white;
+             font-size: 9px;
+             font-weight: 700;
+             padding: 5px 8px;
+             border-radius: 12px;
+             cursor: pointer;
+             border: 2px solid white;
+             letter-spacing: 0.3px;
+             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+             transition: transform 0.2s, filter 0.2s;
+         }
+
+         .card-action:hover {
+             transform: translateY(-1px) scale(1.05);
+             filter: brightness(1.08);
+         }
+
+         .edit-badge {
+             background: linear-gradient(135deg, #ff4fa3 0%, #c81e6d 100%);
+         }
+
+         .delete-badge {
+             background: linear-gradient(135deg, #ff1744 0%, #d50000 100%);
+         }
+
+         .sitemap-card {
+             background: var(--card-bg);
+             color: var(--card-text);
+             padding: 25px 12px;
+             border-radius: 20px;
+             text-align: center;
+             text-decoration: none;
+             display: flex;
+             flex-direction: column;
+             align-items: center;
+             justify-content: center;
+             min-height: 140px;
+             transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+             box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+             border: 2px solid transparent;
+             position: relative;
+             overflow: hidden;
+             cursor: pointer;
+             width: 100%;
+         }
+
+         .sitemap-card:hover {
+             background: var(--pink);
+             color: white;
+             transform: translateY(-5px) scale(1.02);
+             box-shadow: 0 15px 30px rgba(255, 79, 163, 0.4);
+             border-color: rgba(255, 255, 255, 0.5);
+         }
+
+         @media (hover: none) {
+             .sitemap-card:hover {
+                 background: var(--card-bg);
+                 color: var(--card-text);
+                 transform: none;
+                 box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+             }
+         }
+
+         .card-wrapper.show-delete .sitemap-card {
+             border: 2px solid rgba(255, 23, 68, 0.3);
+             box-shadow: 0 4px 15px rgba(255, 23, 68, 0.15);
+         }
+
+         .sitemap-card i {
+             font-size: clamp(26px, 8vw, 32px);
+             margin-bottom: 12px;
+             transition: transform 0.3s;
+         }
+
+         .sitemap-card:hover i { transform: scale(1.1); }
+
+         .sitemap-card span {
+             font-size: 14px;
+             font-weight: 600;
+             line-height: 1.3;
+             pointer-events: none;
+             word-break: break-word;
+         }
+
+         .card-wrapper.hidden { display: none; }
+
+         /* =========================
+            ADD / EDIT SECTION
+         ========================= */
+         .controls-section {
+             background: rgba(255, 255, 255, 0.95);
+             border-radius: 20px;
+             padding: 22px 18px;
+             color: #333;
+             box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+             margin-top: 20px;
+         }
+
+         .controls-header {
+             display: flex;
+             justify-content: space-between;
+             align-items: center;
+             margin-bottom: 20px;
+             flex-wrap: wrap;
+             gap: 10px;
+         }
+
+         .controls-header h2 {
+             color: var(--pink-dark);
+             font-size: 1.15rem;
+             display: flex;
+             align-items: center;
+             gap: 10px;
+         }
+
+         .btn-toggle-edit {
+             background: transparent;
+             border: 2px solid var(--pink);
+             color: var(--pink);
+             padding: 8px 16px;
+             border-radius: 20px;
+             cursor: pointer;
+             font-weight: 600;
+             font-size: 14px;
+             transition: all 0.3s;
+             display: flex;
+             align-items: center;
+             gap: 6px;
+             min-height: 40px;
+         }
+
+         .btn-toggle-edit:hover, .btn-toggle-edit.active {
+             background: var(--pink);
+             color: white;
+         }
+
+         .controls-actions {
+             display: flex;
+             align-items: center;
+             gap: 8px;
+         }
+
+         .btn-cancel-edit {
+             background: #f4f4f4;
+             border: 2px solid #ddd;
+             color: #666;
+             padding: 8px 14px;
+             border-radius: 20px;
+             cursor: pointer;
+             font-weight: 600;
+             font-size: 14px;
+             min-height: 40px;
+         }
+
+         .btn-cancel-edit:hover {
+             background: #e9e9e9;
+         }
+
+         .btn-cancel-edit[hidden] {
+             display: none;
+         }
+
+         .form-grid {
+             display: grid;
+             grid-template-columns: 1fr;
+             gap: 15px;
+         }
+
+         @media (min-width: 600px) {
+             .form-grid { grid-template-columns: 1.4fr 1.4fr 1fr auto; align-items: end; }
+         }
+
+         .form-group {
+             display: flex;
+             flex-direction: column;
+         }
+
+         .form-group label {
+             font-size: 12px;
+             font-weight: 600;
+             color: #666;
+             margin-bottom: 5px;
+             text-transform: uppercase;
+             letter-spacing: 0.5px;
+         }
+
+         .form-group input {
+             padding: 12px;
+             border: 2px solid #eee;
+             border-radius: 10px;
+             font-family: inherit;
+             font-size: 16px; /* 16px = no iOS auto-zoom */
+             transition: border-color 0.3s;
+             width: 100%;
+         }
+
+         .form-group input:focus {
+             outline: none;
+             border-color: var(--pink);
+         }
+
+         .btn-add {
+             background: var(--pink);
+             color: white;
+             border: none;
+             padding: 12px 25px;
+             border-radius: 10px;
+             font-weight: 600;
+             cursor: pointer;
+             transition: all 0.3s;
+             font-size: 15px;
+             height: fit-content;
+             min-height: 48px;
+             box-shadow: 0 4px 10px rgba(255, 79, 163, 0.3);
+             white-space: nowrap;
+         }
+
+         .btn-add:hover {
+             background: var(--pink-dark);
+             transform: translateY(-2px);
+             box-shadow: 0 6px 15px rgba(255, 79, 163, 0.4);
+         }
+
+         /* =========================
+            UTILITIES
+         ========================= */
+         .toast {
+             position: fixed;
+             bottom: 30px;
+             left: 50%;
+             transform: translateX(-50%) translateY(100px);
+             background: rgba(0,0,0,0.8);
+             color: white;
+             padding: 12px 24px;
+             border-radius: 30px;
+             font-size: 14px;
+             z-index: 1001;
+             opacity: 0;
+             transition: all 0.3s ease;
+             backdrop-filter: blur(10px);
+             -webkit-backdrop-filter: blur(10px);
+             border: 1px solid rgba(255,255,255,0.1);
+             pointer-events: none;
+             max-width: 90vw;
+             text-align: center;
+         }
+         .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+         #scrollBtn {
+             position: fixed;
+             right: 20px;
+             bottom: 20px;
+             background: var(--pink);
+             width: 45px;
+             height: 45px;
+             border-radius: 50%;
+             cursor: pointer;
+             opacity: 0;
+             transition: all 0.3s;
+             border: none;
+             color: white;
+             font-size: 18px;
+             z-index: 99;
+             box-shadow: 0 4px 15px rgba(255,79,163,0.4);
+             display: flex;
+             align-items: center;
+             justify-content: center;
+         }
+         #scrollBtn.show { opacity: 1; }
+         #scrollBtn:hover { transform: translateY(-3px); background: var(--pink-dark); }
+
+         .no-results {
+             text-align: center;
+             padding: 40px;
+             color: rgba(255,255,255,0.8);
+             font-size: 1.1rem;
+             display: none;
+             text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+         }
+         .no-results.visible { display: block; }
+
+         .sync-status {
+             text-align: center;
+             font-size: 12px;
+             color: rgba(255,255,255,0.75);
+             margin-top: 10px;
+             text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+         }
+     
+:root{--pink:#d9ad7b;--pink-light:#f0ce9b;--pink-dark:#754057;--text-main:#ffe5a5;--card-bg:#50283c;--card-text:#ffe5a5;--glass-bg:#50283c}
+body{color:#ffe5a5;background-color:#50283c}header{background:linear-gradient(110deg,#663148,#92526a);border-bottom:1px solid #c69377}header img{width:185px;height:auto;max-width:32vw;filter:none}.sitemap-card,.controls-section{background:linear-gradient(145deg,#754057,#50283c)!important;color:#ffe5a5!important;border:1px solid #c69377}.sitemap-card i,.sitemap-card span,.controls-section h2,.controls-section label{color:#ffe5a5!important}.controls-section input{background:#422437!important;color:#fff0dc!important;border:1px solid #b88975!important}.controls-section input::placeholder{color:#d0a9a8}.sync-status{background:#50283c;color:#ffe5a5;padding:10px;border-radius:10px}h1{color:#ffe5a5;text-shadow:0 2px 5px #50283c;background:#50283c;padding:12px;border-radius:12px}.btn-add,.btn-toggle-edit{background:#754057;color:#ffe5a5;border:1px solid #c69377}.no-results{color:#ffe5a5}
+
+/* V6 pink palette, original sitemap controls unchanged. */
+:root{--pink:#ae4a78;--pink-light:#e6a4c2;--pink-dark:#87375c;--text-main:#52273d;--card-bg:#fce7f0;--card-text:#763653;--glass-bg:#f4cee0}body{color:#52273d;background-color:#f6d8e6}header{background:linear-gradient(110deg,#f3b8d0,#e9a0bf);border-color:#d39ab2}.sitemap-card,.controls-section{background:linear-gradient(145deg,#fce7f0,#f2c8dc)!important;color:#52273d!important;border:1px solid #dca7bd}.sitemap-card i,.sitemap-card span,.controls-section h2,.controls-section label{color:#87375c!important}.controls-section input{background:#fff6fa!important;color:#52273d!important;border-color:#d5a2b8!important}.controls-section input::placeholder{color:#957084}.sync-status,h1{background:#fce7f0;color:#71334f;text-shadow:none}.btn-add,.btn-toggle-edit{background:#a94774;color:#fff5fa;border-color:#a94774}.no-results{color:#71334f}.header-icons a,.header-icons button,.search-icon-btn,.search-input-field{color:#71334f}.search-input-field::placeholder{color:#795063}
+
+.header-left>a:first-child{background:transparent;border:0;box-shadow:none;border-radius:0;padding:4px 9px;display:inline-flex;align-items:center;text-decoration:none}
+</style>
+ </head>
+ <body>
+
+     <!-- HEADER -->
+     <header>
+         <div class="header-left">
+             <a href="index.html"><img src="covatellelogo.png" alt="Logo"></a>
+
+             <!-- Collapsible Search -->
+             <div class="search-wrapper" id="searchWrapper">
+                 <div class="search-icon-btn" onclick="toggleSearch()">
+                     <i class="fas fa-search"></i>
+                 </div>
+                 <input type="text" class="search-input-field" id="searchInput" placeholder="Search cards...">
+             </div>
+         </div>
+
+         <div class="header-icons">
+             <!-- Undo / Back button: ibabalik ang dating na-edit -->
+             <button id="undoBtn" class="disabled" title="Back / Undo last change" onclick="undoLast()">
+                 <i class="fas fa-rotate-left"></i>
+             </button>
+             <a href="index.html" title="Home"><i class="fas fa-house"></i></a>
+             <button id="siteBack" title="Back / previous page"><i class="fas fa-arrow-left"></i></button><a id="musicToggle" title="Music"><i class="fas fa-music"></i></a>
+         </div>
+     </header>
+
+     <!-- MAIN CONTENT -->
+     <div class="container">
+         <h1>Covatellé Site Map</h1>
+
+         <!-- Grid (rendered by JS from data) -->
+         <div class="sitemap-grid" id="sitemapGrid"></div>
+
+         <div class="no-results" id="noResults">
+             <i class="fas fa-search" style="font-size: 2rem; margin-bottom: 10px; display: block;"></i>
+             No site cards found matching your search.
+         </div>
+
+         <!-- ADD / EDIT CONTROLS SECTION -->
+         <div class="controls-section">
+             <div class="controls-header">
+                 <h2 id="cardFormHeading"><i class="fas fa-layer-group"></i> Manage Site Cards</h2>
+                 <div class="controls-actions">
+                     <button class="btn-cancel-edit" id="cancelEditBtn" type="button" onclick="cancelCardEdit()" hidden>
+                         <i class="fas fa-xmark"></i> Cancel
+                     </button>
+                     <button class="btn-toggle-edit" id="editToggleBtn" onclick="toggleEditMode()">
+                         <i class="fas fa-pen"></i> Edit All
+                     </button>
+                 </div>
+             </div>
+
+             <div class="form-grid">
+                 <div class="form-group">
+                     <label>Card Title (Auto-Icon)</label>
+                     <input type="text" id="newTitle" placeholder="e.g. Photo Gallery">
+                 </div>
+                 <div class="form-group">
+                     <label>Target URL</label>
+                     <input type="text" id="newUrl" placeholder="e.g. photos.html">
+                 </div>
+                  <div class="form-group">
+                      <label>Font Awesome Icon (FAS)</label>
+                      <input type="text" id="newIcon" placeholder="e.g. fa-camera">
+                  </div>
+                 <button class="btn-add" id="cardFormSubmitBtn" type="button" onclick="handleCardFormSubmit()">
+                     <i class="fas fa-plus"></i> Add Card
+                 </button>
+             </div>
+         </div>
+
+         <div class="sync-status" id="syncStatus"></div>
+     </div>
+
+     <!-- TOAST & SCROLL BTN -->
+     <div class="toast" id="toast"></div>
+     <button id="scrollBtn"><i class="fas fa-arrow-up"></i></button>
+
+     <!-- AUDIO -->
+     <audio id="bgMusic" src="coffee.mp3" loop></audio>
+
+     <script>
+         /* ============================================================
+            FIREBASE CONFIG (nilinis ang sobrang quotes)
+         ============================================================ */
+         const LS_CARDS = 'covatelle:v5:sitemap_cards';
+         const LS_HISTORY = 'covatelle:v5:sitemap_history';
+         const HISTORY_LIMIT = 50;
+
+         const DEFAULT_CARDS = [{"id": "default-0", "title": "Dashboard", "url": "index.html", "icon": "fa-house"}, {"id": "default-1", "title": "Receipt & Orders", "url": "covatellereceipt.html", "icon": "fa-receipt"}, {"id": "default-2", "title": "Categories & Forms", "url": "covatellecategories.html", "icon": "fa-layer-group"}, {"id": "default-3", "title": "Product Catalog", "url": "covatelleproducts.html", "icon": "fa-cake-candles"}, {"id": "default-4", "title": "Customers", "url": "covatellecustomer.html", "icon": "fa-address-book"}, {"id": "default-5", "title": "Reminder Calendar", "url": "covatellecalendar.html", "icon": "fa-calendar-days"}, {"id": "default-6", "title": "Rewards", "url": "covatellerewards.html", "icon": "fa-gift"}, {"id": "default-7", "title": "Wallet", "url": "covatellewallet.html", "icon": "fa-wallet"}, {"id": "default-8", "title": "Investor Dashboard", "url": "covatelleinvestor.html", "icon": "fa-chart-line"}, {"id":"default-plans","title":"Covatellé Plans","url":"covatelleplans.html","icon":"fa-lightbulb"},{"id":"default-manager","title":"Owner Manager","url":"covatellemanager.html","icon":"fa-list-check"}];
+
+         let cards = [];
+         let historyStack = [];
+
+         function uid() {
+             return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+         }
+
+         function safeUrl(raw){try{let u=new URL(raw,location.href);return ['http:','https:'].includes(u.protocol)||(u.protocol==='file:'&&!/^[a-z]+:/i.test(raw))?raw:'#'}catch{return '#'}}
+         function normalizeCard(c) {
+             return {
+                 id: c.id || uid(),
+                 title: c.title || '',
+                 url: c.url || '#',
+                 icon: normalizeIcon(c.icon, c.title || '')
+             };
+         }
+
+         function loadLocal() {
+             try {
+                 const raw = localStorage.getItem(LS_CARDS);
+                 const rawH = localStorage.getItem(LS_HISTORY);
+                 cards = raw ? JSON.parse(raw).map(normalizeCard) : DEFAULT_CARDS.map(normalizeCard);
+                 historyStack = rawH ? JSON.parse(rawH) : [];
+             } catch (e) {
+                 cards = DEFAULT_CARDS.map(normalizeCard);
+                 historyStack = [];
+             }
+         }
+
+         function persist() {
+             localStorage.setItem(LS_CARDS, JSON.stringify(cards));
+             localStorage.setItem(LS_HISTORY, JSON.stringify(historyStack));
+             CovStore.save('settings',{id:'sitemap-cards-v5',cards,plansAdded:true,managerAdded:true},'sitemap-cards-v5');
+         }
+
+         function pushHistory() {
+             historyStack.push(JSON.stringify(cards));
+             if (historyStack.length > HISTORY_LIMIT) historyStack.shift();
+         }
+
+         // Ang "back/undo" — ibabalik ang dating state
+         function undoLast() {
+             if (!historyStack.length) {
+                 showToast('Nothing to undo');
+                 return;
+             }
+             cards = JSON.parse(historyStack.pop()).map(normalizeCard);
+             persist();
+             render();
+             updateUndoBtn();
+             showToast('Restored previous state');
+         }
+
+         function updateUndoBtn() {
+             document.getElementById('undoBtn').classList.toggle('disabled', historyStack.length === 0);
+         }
+
+         /* ============================================================
+            AUTO-ICON GENERATOR
+         ============================================================ */
+         function getIconClass(title) {
+             const map = {
+                 'calendar': 'fa-calendar', 'birthday': 'fa-cake-candles',
+                 'routine': 'fa-clock', 'fitness': 'fa-dumbbell', 'gym': 'fa-dumbbell',
+                 'contact': 'fa-address-book', 'budget': 'fa-wallet', 'money': 'fa-wallet',
+                 'grocery': 'fa-shopping-cart', 'shop': 'fa-shopping-cart',
+                 'travel': 'fa-earth-asia', 'world': 'fa-earth-asia',
+                 'charity': 'fa-hand-holding-heart', 'language': 'fa-language',
+                 'dream': 'fa-cloud-moon', 'goal': 'fa-bullseye', 'gift': 'fa-gift',
+                 'photo': 'fa-image', 'image': 'fa-image', 'music': 'fa-music',
+                 'video': 'fa-video', 'settings': 'fa-gear', 'user': 'fa-user',
+                 'home': 'fa-house', 'work': 'fa-briefcase', 'school': 'fa-graduation-cap',
+                 'book': 'fa-book', 'game': 'fa-gamepad', 'health': 'fa-heart-pulse',
+                 'food': 'fa-utensils', 'map': 'fa-map', 'weather': 'fa-cloud-sun',
+                 'mail': 'fa-envelope', 'message': 'fa-comment'
+             };
+             const lowerTitle = (title || '').toLowerCase();
+             for (const key in map) {
+                 if (lowerTitle.includes(key)) return map[key];
+             }
+             return 'fa-star';
+         }
+
+         function normalizeIcon(value, title) {
+             const raw = String(value || '').trim();
+             if (!raw) return getIconClass(title);
+             const match = raw.match(/fa-[a-z0-9-]+/i);
+             return match ? match[0] : getIconClass(title);
+         }
+
+         /* ============================================================
+            RENDER
+         ============================================================ */
+         let cardSorter = null;
+         function enableCardSorting() {
+             const grid = document.getElementById('sitemapGrid');
+             if (cardSorter) cardSorter.destroy();
+             if (!window.Sortable) {
+                 let source=null;
+                 for(const el of grid.querySelectorAll('.card-wrapper')){
+                     el.draggable=true;
+                     el.ondragstart=e=>{if(searchInput.value.trim()){e.preventDefault();return}source=el.dataset.id;e.dataTransfer.setData('text/plain',source);e.dataTransfer.effectAllowed='move'};
+                     el.ondragover=e=>{if(source&&!searchInput.value.trim())e.preventDefault()};
+                     el.ondrop=e=>{e.preventDefault();if(!source||source===el.dataset.id||searchInput.value.trim())return;let i=cards.findIndex(c=>c.id===source),j=cards.findIndex(c=>c.id===el.dataset.id);if(i<0||j<0)return;pushHistory();const [item]=cards.splice(i,1);cards.splice(j,0,item);source=null;persist();render();updateUndoBtn();showToast('Card order saved')};
+                     el.ondragend=()=>{source=null};
+                 }
+                 return;
+             }
+             cardSorter = Sortable.create(grid, {
+                 animation: 180,
+                 draggable: '.card-wrapper:not(.hidden)',
+                 filter: '.card-action',
+                 preventOnFilter: false,
+                 ghostClass: 'sortable-ghost',
+                 chosenClass: 'sortable-chosen',
+                 onEnd: (evt) => {
+                     if (evt.oldIndex === evt.newIndex || searchInput.value.trim()) return;
+                     const ids = Array.from(grid.querySelectorAll('.card-wrapper')).map(el => el.dataset.id);
+                     const lookup = new Map(cards.map(card => [card.id, card]));
+                     const reordered = ids.map(id => lookup.get(id)).filter(Boolean);
+                     if (reordered.length !== cards.length) return;
+                     pushHistory();
+                     cards = reordered;
+                     persist();
+                     updateUndoBtn();
+                     showToast('Card order saved');
+                 }
+             });
+             cardSorter.option('disabled', !!searchInput.value.trim());
+         }
+
+         function render() {
+             const grid = document.getElementById('sitemapGrid');
+             grid.innerHTML = '';
+             cards.forEach((card, idx) => {
+                 const wrapper = document.createElement('div');
+                 wrapper.className = 'card-wrapper' + (isEditMode ? ' show-delete' : '');
+                 wrapper.setAttribute('data-title', card.title);
+                 wrapper.dataset.id = card.id;
+                 wrapper.style.animation = `popIn 0.4s ease ${Math.min(idx * 0.03, 0.4)}s both`;
+                 wrapper.innerHTML = `
+                     <div class="card-actions">
+                         <button type="button" class="card-action edit-badge" aria-label="Edit ${escapeHtml(card.title)}">
+                             <i class="fas fa-pen"></i> EDIT
+                         </button>
+                         <button type="button" class="card-action delete-badge" aria-label="Delete ${escapeHtml(card.title)}">
+                             <i class="fas fa-trash"></i> DELETE
+                         </button>
+                     </div>
+                     <a href="${escapeHtml(safeUrl(card.url))}" class="sitemap-card">
+                         <i class="fas ${card.icon}"></i>
+                         <span>${escapeHtml(card.title)}</span>
+                     </a>`;
+                 wrapper.querySelector('.edit-badge').addEventListener('click', (e) => {
+                     e.preventDefault();
+                     e.stopPropagation();
+                     editCard(card.id);
+                 });
+                 wrapper.querySelector('.delete-badge').addEventListener('click', (e) => {
+                     e.preventDefault();
+                     e.stopPropagation();
+                     deleteCard(card.id);
+                 });
+                 wrapper.querySelector('.sitemap-card').addEventListener('click', (e) => {
+                     if (isEditMode) {
+                         e.preventDefault();
+                         editCard(card.id);
+                     }
+                 });
+                 grid.appendChild(wrapper);
+             });
+             const term = searchInput.value;
+             if (term) filterCards(term);
+             enableCardSorting();
+         }
+
+         function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        const popInStyle = document.createElement('style');
+         popInStyle.textContent = '@keyframes popIn { from { opacity:0; transform: scale(0.9); } to { opacity:1; transform: scale(1); } }';
+         document.head.appendChild(popInStyle);
+
+         /* ============================================================
+            SEARCH
+         ============================================================ */
+         const searchWrapper = document.getElementById('searchWrapper');
+         const searchInput = document.getElementById('searchInput');
+         let isSearchOpen = false;
+
+         function toggleSearch() {
+             isSearchOpen = !isSearchOpen;
+             if (isSearchOpen) {
+                 searchWrapper.classList.add('active');
+                 setTimeout(() => searchInput.focus(), 100);
+             } else {
+                 searchWrapper.classList.remove('active');
+                 searchInput.value = '';
+                 filterCards('');
+             }
+         }
+
+         document.addEventListener('click', (e) => {
+             if (!searchWrapper.contains(e.target) && isSearchOpen) toggleSearch();
+         });
+
+         searchInput.addEventListener('input', (e) => filterCards(e.target.value));
+
+         function filterCards(term) {
+             const wrappers = document.querySelectorAll('.card-wrapper');
+             const noResults = document.getElementById('noResults');
+             let visibleCount = 0;
+             const lowerTerm = term.toLowerCase();
+             wrappers.forEach(wrapper => {
+                 const title = (wrapper.getAttribute('data-title') || '').toLowerCase();
+                 const show = title.includes(lowerTerm);
+                 wrapper.classList.toggle('hidden', !show);
+                 if (show) visibleCount++;
+             });
+             noResults.classList.toggle('visible', visibleCount === 0);
+             if (cardSorter) cardSorter.option('disabled', !!term.trim());
+         }
+
+         /* ============================================================
+            EDIT / DELETE / ADD  (lahat may history para sa undo)
+         ============================================================ */
+         let isEditMode = false;
+         const editBtn = document.getElementById('editToggleBtn');
+
+         function toggleEditMode() {
+             isEditMode = !isEditMode;
+             const wrappers = document.querySelectorAll('.card-wrapper');
+             if (isEditMode) {
+                 editBtn.classList.add('active');
+                 editBtn.innerHTML = '<i class="fas fa-check"></i> Done';
+                 wrappers.forEach(w => w.classList.add('show-delete'));
+                 showToast('Edit Mode: Use EDIT to change details or DELETE to remove cards');
+             } else {
+                 editBtn.classList.remove('active');
+                 editBtn.innerHTML = '<i class="fas fa-pen"></i> Edit All';
+                 wrappers.forEach(w => w.classList.remove('show-delete'));
+             }
+         }
+
+         let editingCardId = null;
+
+         function handleCardFormSubmit() {
+             if (editingCardId) {
+                 saveCardEdits();
+             } else {
+                 addNewCard();
+             }
+         }
+
+         function updateCardFormMode() {
+             const heading = document.getElementById('cardFormHeading');
+             const submitBtn = document.getElementById('cardFormSubmitBtn');
+             const cancelBtn = document.getElementById('cancelEditBtn');
+
+             if (editingCardId) {
+                 heading.innerHTML = '<i class="fas fa-pen-to-square"></i> Edit Site Card';
+                 submitBtn.innerHTML = '<i class="fas fa-floppy-disk"></i> Save Changes';
+                 cancelBtn.hidden = false;
+             } else {
+                 heading.innerHTML = '<i class="fas fa-layer-group"></i> Manage Site Cards';
+                 submitBtn.innerHTML = '<i class="fas fa-plus"></i> Add Card';
+                 cancelBtn.hidden = true;
+             }
+         }
+
+         function editCard(id) {
+             const card = cards.find(c => c.id === id);
+             if (!card) return;
+
+             editingCardId = id;
+             document.getElementById('newTitle').value = card.title;
+             document.getElementById('newUrl').value = card.url;
+             document.getElementById('newIcon').value = card.icon;
+             updateCardFormMode();
+
+             const section = document.querySelector('.controls-section');
+             section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+             document.getElementById('newTitle').focus({ preventScroll: true });
+             showToast('Edit the card details, then press Save Changes');
+         }
+
+         function cancelCardEdit() {
+             editingCardId = null;
+             document.getElementById('newTitle').value = '';
+             document.getElementById('newUrl').value = '';
+             document.getElementById('newIcon').value = '';
+             updateCardFormMode();
+         }
+
+         function saveCardEdits() {
+             const titleInput = document.getElementById('newTitle');
+             const urlInput = document.getElementById('newUrl');
+             const iconInput = document.getElementById('newIcon');
+             const title = titleInput.value.trim();
+             const url = urlInput.value.trim();
+             const icon = normalizeIcon(iconInput.value, title);
+             const card = cards.find(c => c.id === editingCardId);
+
+             if (!card) {
+                 cancelCardEdit();
+                 showToast('Card no longer exists');
+                 return;
+             }
+             if (!title || !url || safeUrl(url)==='#') {
+                 showToast('Please enter Title and URL');
+                 return;
+             }
+
+             pushHistory();
+             card.title = title;
+             card.url = url;
+             card.icon = icon;
+             persist();
+             render();
+             updateUndoBtn();
+             cancelCardEdit();
+             showToast(`Updated "${title}" successfully`);
+         }
+
+         function deleteCard(id) {
+             if (!confirm('Delete this card?')) return;
+             pushHistory();
+             cards = cards.filter(c => c.id !== id);
+             persist();
+             render();
+             updateUndoBtn();
+             showToast('Card deleted — press Back icon to restore');
+         }
+
+         function addNewCard() {
+             const titleInput = document.getElementById('newTitle');
+             const urlInput = document.getElementById('newUrl');
+             const title = titleInput.value.trim();
+             const url = urlInput.value.trim();
+             const iconInput = document.getElementById('newIcon');
+             const icon = normalizeIcon(iconInput.value, title);
+
+             if (!title || !url || safeUrl(url)==='#') {
+                 showToast('Please enter Title and URL');
+                 return;
+             }
+
+             pushHistory();
+             cards.push(normalizeCard({ id: uid(), title, url, icon }));
+             persist();
+             render();
+             updateUndoBtn();
+
+             titleInput.value = '';
+             urlInput.value = '';
+             iconInput.value = '';
+             showToast(`Added "${title}" with icon!`);
+         }
+
+         // Enter key sa inputs = add
+         document.getElementById('newUrl').addEventListener('keydown', e => {
+             if (e.key === 'Enter') handleCardFormSubmit();
+         });
+         document.getElementById('newTitle').addEventListener('keydown', e => {
+             if (e.key === 'Enter') document.getElementById('newUrl').focus();
+         });
+         document.getElementById('newIcon').addEventListener('keydown', e => {
+             if (e.key === 'Enter') handleCardFormSubmit();
+         });
+
+         /* ============================================================
+            UTILITIES
+         ============================================================ */
+         function showToast(message) {
+             const toast = document.getElementById('toast');
+             toast.textContent = message;
+             toast.classList.add('show');
+             clearTimeout(showToast._t);
+             showToast._t = setTimeout(() => toast.classList.remove('show'), 3000);
+         }
+
+         document.getElementById('siteBack').onclick=()=>{if(document.referrer&&new URL(document.referrer).origin===location.origin)history.back();else location.href='index.html'};
+         document.getElementById('siteBack').oncontextmenu=e=>{e.preventDefault();location.href=document.referrer&&new URL(document.referrer).origin===location.origin?document.referrer:'index.html'};
+         const musicToggle = document.getElementById("musicToggle");
+         const bgMusic = document.getElementById("bgMusic");
+         let isPlaying = false;
+
+         musicToggle.onclick = () => {
+             if (isPlaying) {
+                 bgMusic.pause();
+                 musicToggle.innerHTML = '<i class="fas fa-music"></i>';
+                 musicToggle.style.background = "rgba(255,255,255,0.15)";
+             } else {
+                 bgMusic.volume = 0.5;
+                 bgMusic.play().catch(() => showToast('Audio file not found'));
+                 musicToggle.innerHTML = '<i class="fas fa-pause"></i>';
+                 musicToggle.style.background = "rgba(255,255,255,0.3)";
+             }
+             isPlaying = !isPlaying;
+         };
+
+         const scrollBtn = document.getElementById("scrollBtn");
+         window.addEventListener("scroll", () => {
+             scrollBtn.classList.toggle("show", window.scrollY > 300);
+         });
+         scrollBtn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+
+         /* ============================================================
+            BOOT: load local -> render -> listen Firebase
+         ============================================================ */
+         loadLocal();
+         if(!CovStore.list('settings').find(x=>x.id==='sitemap-cards-v5')?.plansAdded&&!cards.some(c=>c.url==='covatelleplans.html'))cards.push(normalizeCard(DEFAULT_CARDS.find(c=>c.id==='default-plans')));
+         if(!CovStore.list('settings').find(x=>x.id==='sitemap-cards-v5')?.managerAdded&&!cards.some(c=>c.url==='covatellemanager.html'))cards.push(normalizeCard(DEFAULT_CARDS.find(c=>c.id==='default-manager')));
+         render();
+         updateUndoBtn();
+
+         CovStore.start();
+         let hadCloudCards=false;
+         function syncCards(){
+             const saved=CovStore.list('settings').find(x=>x.id==='sitemap-cards-v5');
+             if(saved){hadCloudCards=true;const incoming=(Array.isArray(saved.cards)?saved.cards:Object.values(saved.cards||{})).filter(Boolean).map(normalizeCard);if(!saved.plansAdded||!saved.managerAdded){if(!saved.plansAdded&&!incoming.some(c=>c.url==='covatelleplans.html'))incoming.push(normalizeCard(DEFAULT_CARDS.find(c=>c.id==='default-plans')));if(!saved.managerAdded&&!incoming.some(c=>c.url==='covatellemanager.html'))incoming.push(normalizeCard(DEFAULT_CARDS.find(c=>c.id==='default-manager')));if(CovStore.status().approved&&CovStore.status().loaded){cards=incoming;persist();render();return;}}if(JSON.stringify(incoming)!==JSON.stringify(cards)){cards=incoming;localStorage.setItem(LS_CARDS,JSON.stringify(cards));render()}}
+             else if(!hadCloudCards){const links=CovStore.list('siteLinks');const incoming=[...DEFAULT_CARDS,...links.map(x=>normalizeCard({id:x.id,title:x.name,url:x.url,icon:x.icon}))].map(normalizeCard);if(!localStorage.getItem(LS_CARDS)&&JSON.stringify(incoming)!==JSON.stringify(cards)){cards=incoming;render()}}
+             CovStore.showStatus(document.getElementById('syncStatus'));updateUndoBtn();
+         }
+         CovStore.subscribe(syncCards);syncCards();
+     </script>
+ </body>
+ </html>
